@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SHEIN O1 爆品早知道 · 方案成果展示</title>
+<script src="chart.umd.min.js"></script>
+<style>
+:root {
+  --bg: #000000;
+  --bg-2: #131212;
+  --bg-3: #1b1a1a;
+  --ink: #ffffff;
+  --muted: #c2c2c2;
+  --muted-2: #9fa3b0;
+  --line: rgba(255,255,255,.10);
+  --line-soft: rgba(255,255,255,.06);
+  --brand: #5283f6;
+  --brand-deep: #4477ec;
+  --brand-soft: #9fb8ff;
+  --pink: #f0a2b6;
+  --orange: #ff5820;
+  --radius: 12px;
+  --radius-sm: 6px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: "Archivo", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+.wrap { max-width: 1080px; margin: 0 auto; padding: 0 28px; }
+
+/* ===== Hero ===== */
+.hero {
+  position: relative;
+  overflow: hidden;
+  padding: 88px 0 72px;
+  background:
+    radial-gradient(900px 480px at 82% -10%, rgba(82,131,246,.32), transparent 62%),
+    radial-gradient(680px 420px at -8% 110%, rgba(240,162,182,.22), transparent 60%),
+    #000;
+  border-bottom: 1px solid var(--line-soft);
+}
+.hero::before {
+  content: "";
+  position: absolute; inset: 0;
+  background-image: linear-gradient(rgba(255,255,255,.03) 1px, transparent 1px),
+                    linear-gradient(90deg, rgba(255,255,255,.03) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(720px 420px at 50% 0%, #000 30%, transparent 75%);
+}
+.hero .tag {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 12px; letter-spacing: .18em; text-transform: uppercase;
+  padding: 8px 16px; border: 1px solid rgba(255,255,255,.28); border-radius: 999px;
+  color: #fff; margin-bottom: 26px; position: relative;
+}
+.hero .tag .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--pink); }
+.hero h1 {
+  font-size: 58px; font-weight: 900; letter-spacing: .01em; line-height: 1.06;
+  position: relative;
+}
+.hero h1 .accent { color: var(--brand); }
+.hero .sub-en {
+  display: block; margin-top: 14px;
+  font-size: 14px; font-weight: 600; letter-spacing: .28em; text-transform: uppercase;
+  color: var(--muted-2); position: relative;
+}
+.hero p.lead {
+  font-size: 17px; color: var(--muted); max-width: 700px; margin-top: 22px; position: relative;
+}
+.metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 44px; position: relative; }
+.metric {
+  background: rgba(255,255,255,.05);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 22px 24px;
+  transition: border-color .2s, transform .2s;
+}
+.metric:hover { border-color: rgba(82,131,246,.55); transform: translateY(-2px); }
+.metric .num { font-size: 36px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+.metric .num small { font-size: 17px; font-weight: 600; color: var(--muted); }
+.metric .lbl { font-size: 13px; color: var(--muted); margin-top: 6px; }
+.metric.m-blue .num { color: var(--brand); }
+.metric.m-pink .num { color: var(--pink); }
+.metric.m-white .num { color: #fff; }
+
+/* ===== Section ===== */
+section { padding: 68px 0 4px; }
+.sec-head { margin-bottom: 30px; }
+.sec-head .kicker {
+  font-size: 12px; font-weight: 700; letter-spacing: .26em; text-transform: uppercase;
+  color: var(--brand); margin-bottom: 12px;
+}
+.sec-head .kicker::before { content: "✦ "; color: var(--pink); }
+.sec-head h2 { font-size: 30px; font-weight: 800; letter-spacing: .01em; }
+.sec-head p { color: var(--muted); margin-top: 10px; max-width: 760px; font-size: 15px; }
+
+.card { background: var(--bg-2); border: 1px solid var(--line-soft); border-radius: var(--radius); padding: 26px; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.chart-box { background: var(--bg-2); border: 1px solid var(--line-soft); border-radius: var(--radius); padding: 24px; }
+.chart-box h3 { font-size: 16px; font-weight: 700; margin-bottom: 6px; }
+.chart-box .sub { font-size: 13px; color: var(--muted-2); margin-bottom: 14px; }
+canvas { max-height: 320px; }
+
+/* ===== Flow ===== */
+.flow { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.flow-card { background: var(--bg-2); border: 1px solid var(--line-soft); border-radius: var(--radius); padding: 26px; position: relative; overflow: hidden; }
+.flow-card::after { content: ""; position: absolute; top: 0; left: 0; width: 100%; height: 3px; }
+.flow-card.fc-rank::after { background: var(--brand); }
+.flow-card.fc-dec::after { background: var(--pink); }
+.flow-card .icon {
+  width: 42px; height: 42px; border-radius: var(--radius-sm);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px; font-weight: 800; color: #fff; margin-bottom: 16px;
+}
+.fc-rank .icon { background: var(--brand); }
+.fc-dec .icon { background: var(--pink); }
+.flow-card h3 { font-size: 18px; font-weight: 800; }
+.flow-card .wtag {
+  display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .08em;
+  color: #000; background: #fff; padding: 2px 8px; border-radius: 4px; margin-left: 10px; vertical-align: 2px;
+}
+.flow-card p { font-size: 14px; color: var(--muted); margin-top: 10px; }
+.flow-card ul { margin: 14px 0 0 18px; font-size: 14px; color: #d7d7d7; }
+.flow-card ul li { margin: 7px 0; }
+.flow-card ul li strong { color: #fff; }
+
+/* ===== Table ===== */
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { padding: 11px 13px; text-align: left; border-bottom: 1px solid var(--line-soft); }
+th { font-size: 12px; color: var(--muted-2); font-weight: 600; text-transform: uppercase; letter-spacing: .06em; }
+td.num { font-variant-numeric: tabular-nums; font-weight: 600; }
+.pos { color: var(--brand); font-weight: 700; }
+.hl { color: var(--brand); font-weight: 700; }
+tr.highlight { background: rgba(82,131,246,.10); }
+
+/* ===== Chips / callouts ===== */
+.chip-row { display: flex; flex-wrap: wrap; gap: 10px; }
+.chip {
+  font-size: 13px; padding: 8px 15px; border-radius: 999px;
+  background: rgba(82,131,246,.14); color: var(--brand-soft);
+  border: 1px solid rgba(82,131,246,.35);
+}
+.chip.alt { background: rgba(240,162,182,.14); color: var(--pink); border-color: rgba(240,162,182,.35); }
+.callout {
+  border-left: 3px solid var(--brand); background: rgba(82,131,246,.10);
+  border-radius: var(--radius-sm); padding: 16px 20px; margin-top: 18px; font-size: 14px; color: #d7d7d7;
+}
+.callout strong { color: #fff; }
+
+footer {
+  margin-top: 80px; padding: 40px 0 56px; border-top: 1px solid var(--line-soft);
+  text-align: center; color: var(--muted-2); font-size: 13px;
+}
+footer .brand { color: var(--brand); font-weight: 700; }
+
+@media (max-width: 760px) {
+  .metrics, .grid2, .grid3, .flow { grid-template-columns: 1fr; }
+  .hero h1 { font-size: 36px; }
+  .hero { padding: 60px 0 52px; }
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <span class="tag"><span class="dot"></span>SHEIN AI Challenge · Track A · 全球智能运营</span>
+    <h1>O1 <span class="accent">爆品早知道</span></h1>
+    <span class="sub-en">Cold-Start Sales Potential Prediction</span>
+    <p class="lead">在上架当天，仅凭上架时点已有的信息，判断一件还没卖出第一件的新品会不会成为爆款——既要排出上新优先级，也要做放行 / 驳回的决策。</p>
+    <div class="metrics">
+      <div class="metric m-white"><div class="num">0.307</div><div class="lbl">客观总分（B05 验证，批次外口径）</div></div>
+      <div class="metric m-blue"><div class="num">0.379</div><div class="lbl">NDCG 部分（占客观分 60%）</div></div>
+      <div class="metric m-pink"><div class="num">0.199</div><div class="lbl">决策增量（占客观分 40%）</div></div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+<section id="problem">
+  <div class="sec-head">
+    <div class="kicker">The Problem</div>
+    <h2>赛题是什么</h2>
+    <p>一件新品上架当天，运营必须在信息极度有限的情况下做出两个决定，且错杀一个爆品的代价约是放过一个平庸品的 3 倍。</p>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <h3 style="font-size:16px;font-weight:700;margin-bottom:10px">动销五档（标签）</h3>
+      <p style="font-size:14px;color:var(--muted)">按上架后第 2~8 天销量的绝对阈值分档：</p>
+      <div class="chip-row" style="margin-top:12px">
+        <span class="chip">S 爆品 5%</span>
+        <span class="chip">A 15%</span>
+        <span class="chip">B 30%</span>
+        <span class="chip">C 30%</span>
+        <span class="chip alt">D 20%</span>
+      </div>
+      <div class="callout"><strong>错杀比放错贵 3 倍：</strong>驳回一个 S/A 档的损失是 12 / 8，放行一个 C/D 档的损失只有 3 / 4。</div>
+    </div>
+    <div class="card">
+      <h3 style="font-size:16px;font-weight:700;margin-bottom:10px">两个任务</h3>
+      <div class="chip-row" style="margin-top:6px">
+        <span class="chip">排序 · 哪些值得先给流量</span>
+        <span class="chip alt">决策 · 放行 or 驳回</span>
+      </div>
+      <p style="font-size:14px;color:var(--muted);margin-top:16px">可用信息只有上架时点已存在的东西：商品属性、类目、价格、店铺画像、严格截止的历史快照与类目需求趋势。<strong style="color:#fff">上架后的任何数据一律不可用。</strong></p>
+    </div>
+  </div>
+</section>
+
+<section id="metric">
+  <div class="sec-head">
+    <div class="kicker">Scoring</div>
+    <h2>怎么打分</h2>
+    <p>客观分是「排序 + 决策」两部分的加权，两个测试集（公开 / 隐藏）独立计算，再按 0.3 / 0.7 加权。</p>
+  </div>
+  <div class="card">
+    <table>
+      <thead><tr><th>组成部分</th><th>公式</th><th>占客观分</th></tr></thead>
+      <tbody>
+        <tr><td>NDCG 部分</td><td>0.8 × 分层 NDCG（随机归一化）+ 0.2 × 冷启动子分</td><td class="num">60%</td></tr>
+        <tr><td>决策得分</td><td>max(0, (L_地板 − L_方案) / (L_地板 − L_全对))</td><td class="num">40%</td></tr>
+        <tr><td>两榜加权</td><td>0.3 × 公开榜 + 0.7 × 隐藏榜</td><td class="num">—</td></tr>
+      </tbody>
+    </table>
+    <div class="callout"><strong>两个反直觉的设定：</strong>① 组内同分 ≈ 0 分（随机底分被减掉，"交个常数"拿不到白送分）；② 决策侧有"地板"——照搬「全托管→放行」规则记 0 分，必须在地板之上做出修正误判的增量。</div>
+  </div>
+</section>
+
+<section id="method">
+  <div class="sec-head">
+    <div class="kicker">Approach</div>
+    <h2>方案思路：排序 + 决策解耦</h2>
+    <p>排序侧靠商品自身信号（尤其文本），决策侧靠修正地板的系统性误判——两件事分开做，各自拿分。</p>
+  </div>
+  <div class="flow">
+    <div class="flow-card fc-rank">
+      <div class="icon">排</div>
+      <h3>排序侧 <span class="wtag">60%</span></h3>
+      <p>LightGBM 五档多分类，输出期望增益作为排序分。</p>
+      <ul>
+        <li>结构化字段：价格、属性完整度、店铺画像 band、合作模式</li>
+        <li>店铺历史快照 + 类目需求趋势（严格防时间穿越）</li>
+        <li>时间序列 target encoding（只用更早批次，无泄漏）</li>
+        <li><strong>attr_vals 文本 TF-IDF —— 官方基线没用到的信号</strong></li>
+      </ul>
+    </div>
+    <div class="flow-card fc-dec">
+      <div class="icon">决</div>
+      <h3>决策侧 <span class="wtag">40%</span></h3>
+      <p>五档概率代入代价表算期望损失，分池设阈值。</p>
+      <ul>
+        <li>全托管：gap &gt; −2.0 → 放行（该池地板已近最优）</li>
+        <li>非全托管：gap &gt; −1.0 → 放行（救回约 12% 被误杀的爆款）</li>
+        <li>增量几乎全部来自"识别非全托管里真正的 S/A"</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="result">
+  <div class="sec-head">
+    <div class="kicker">Results</div>
+    <h2>关键结果</h2>
+    <p>统一用「批次外」口径（train_sub B01–B04 训练，B05 验证 4,321 件），与官方基线同台对比。</p>
+  </div>
+  <div class="grid2">
+    <div class="chart-box">
+      <h3>客观总分对比</h3>
+      <p class="sub">本方案 +0.3069，超过官方 LightGBM 基线的样本外水平</p>
+      <canvas id="scoreChart"></canvas>
+    </div>
+    <div class="chart-box">
+      <h3>客观分构成</h3>
+      <p class="sub">排序侧 +0.3788 × 0.6，决策增量 +0.1991 × 0.4</p>
+      <canvas id="composeChart"></canvas>
+    </div>
+  </div>
+</section>
+
+<section id="ablation">
+  <div class="sec-head">
+    <div class="kicker">Ablation</div>
+    <h2>消融实验：每一步加了什么</h2>
+    <p>从官方基线出发，逐步叠加三个关键设计，客观分从 +0.022 涨到 +0.307。</p>
+  </div>
+  <div class="chart-box">
+    <h3>迭代提升路径</h3>
+    <p class="sub">阴影框标注最终采用的方案</p>
+    <canvas id="ablationChart"></canvas>
+  </div>
+  <div class="card" style="margin-top:20px">
+    <table>
+      <thead><tr><th>版本</th><th>说明</th><th>NDCG 部分</th><th>决策增量</th><th>客观分</th></tr></thead>
+      <tbody>
+        <tr><td>官方类目先验</td><td>题包 baseline.py</td><td class="num">+0.037</td><td class="num">0.000</td><td class="num">+0.022</td></tr>
+        <tr><td>单字段地板</td><td>全托管放行、其余驳回</td><td class="num">+0.102</td><td class="num">0.000</td><td class="num">+0.062</td></tr>
+        <tr><td>基础 LightGBM</td><td>结构化 + 文本，无 TE</td><td class="num">+0.360</td><td class="num">0.001</td><td class="num">+0.216</td></tr>
+        <tr><td>+ 分池阈值</td><td>上者 + 决策分池</td><td class="num">+0.360</td><td class="num">+0.209</td><td class="num">+0.300</td></tr>
+        <tr class="highlight"><td><strong>+ 时间序列 TE</strong></td><td><strong>上者 + target encoding（最终方案）</strong></td><td class="num"><strong>+0.379</strong></td><td class="num"><strong>+0.199</strong></td><td class="num hl"><strong>+0.307</strong></td></tr>
+        <tr><td>3-seed 集成</td><td>概率平均（弃用）</td><td class="num">+0.367</td><td class="num">+0.135</td><td class="num">+0.274</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="importance">
+  <div class="sec-head">
+    <div class="kicker">Features</div>
+    <h2>特征重要性</h2>
+    <p>LightGBM 按 gain 占比聚合。attr_vals 文本是最大的单一特征组，印证"官方基线不看文本"正是其主要短板。</p>
+  </div>
+  <div class="grid2">
+    <div class="chart-box">
+      <h3>按特征组聚合</h3>
+      <p class="sub">文本 34.6% + 结构化类别 34.0% + 结构化数值 22.8% + 目标编码 8.6%</p>
+      <canvas id="groupChart"></canvas>
+    </div>
+    <div class="chart-box">
+      <h3>Top 单特征</h3>
+      <p class="sub">供应商地区与叶子类目是最强结构化信号</p>
+      <canvas id="topChart"></canvas>
+    </div>
+  </div>
+</section>
+
+<section id="eda">
+  <div class="sec-head">
+    <div class="kicker">Insight</div>
+    <h2>一个关键发现：合作模式决定档位分布</h2>
+    <p>全托管商品以 S/A/B 为主（D 仅 0.4%），半托管 / 自运营以 D 为主——这正是"全托管→放行"这条地板规则既合理、又需要被修正的根源。</p>
+  </div>
+  <div class="chart-box">
+    <h3>动销档位分布 × 合作模式（B05 验证批实测）</h3>
+    <p class="sub">纵轴为该档位在对应合作模式内的占比</p>
+    <canvas id="tierChart"></canvas>
+  </div>
+</section>
+
+<section id="engineering">
+  <div class="sec-head">
+    <div class="kicker">Engineering</div>
+    <h2>工程实现：为隐藏集而设计</h2>
+    <p>终评在完全不可见的隐藏集上运行代码，工程约束被逐一满足。</p>
+  </div>
+  <div class="grid3">
+    <div class="card"><h3 style="font-size:15px;font-weight:700">现场训练</h3><p style="font-size:13px;color:var(--muted);margin-top:8px">predict.py 读 train/test 现场训练，无需预训练权重，规避环境版本差异。</p></div>
+    <div class="card"><h3 style="font-size:15px;font-weight:700">确定性</h3><p style="font-size:13px;color:var(--muted);margin-top:8px">固定 seed=42、单线程、固定树数，连跑两次输出 md5 完全一致。</p></div>
+    <div class="card"><h3 style="font-size:15px;font-weight:700">资源达标</h3><p style="font-size:13px;color:var(--muted);margin-top:8px">仅 CPU，单次约 1.5 分钟，内存远低于 8 GB，仅用 4 个允许的库。</p></div>
+  </div>
+</section>
+
+<section id="deliver">
+  <div class="sec-head">
+    <div class="kicker">Deliverables</div>
+    <h2>交付物</h2>
+  </div>
+  <div class="card">
+    <div class="chip-row">
+      <span class="chip">方案报告 PDF（10 页，前 2 页作品说明单）</span>
+      <span class="chip">AI 协作记录</span>
+      <span class="chip alt">predict.py 终评代码</span>
+      <span class="chip alt">submission_public.csv 公开榜结果</span>
+      <span class="chip">运行说明</span>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <span class="brand">SHEIN AI 创新挑战赛</span> · O1 爆品早知道 · 方案成果展示<br>
+    数据口径：B05 验证批（批次外），训练 B01–B04 / 验证 B05
+  </div>
+</footer>
+
+<script>
+const FONT = "'Archivo', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif";
+Chart.defaults.font.family = FONT;
+Chart.defaults.font.size = 13;
+Chart.defaults.color = "#c2c2c2";
+const grid = { color: "rgba(255,255,255,.08)" };
+const C_BLUE = "#5283f6", C_DEEP = "#4477ec", C_SOFT = "#9fb8ff";
+const C_PINK = "#f0a2b6", C_ORANGE = "#ff5820", C_GREY = "#6f7587";
+
+// 1. 分数对比
+new Chart(document.getElementById("scoreChart"), {
+  type: "bar",
+  data: {
+    labels: ["类目先验", "单字段地板", "官方 LightGBM\n(样本外)", "本方案"],
+    datasets: [{
+      data: [0.022, 0.062, 0.28, 0.3069],
+      backgroundColor: [C_GREY, C_GREY, C_DEEP, C_BLUE],
+      borderRadius: 6, barThickness: 54
+    }]
+  },
+  options: {
+    plugins: { legend: { display: false },
+      tooltip: { callbacks: { label: c => "客观分 +" + c.parsed.y.toFixed(3) } } },
+    scales: { y: { beginAtZero: true, grid, title: { display: true, text: "客观分" } }, x: { grid: { display: false } } }
+  }
+});
+
+// 2. 构成
+new Chart(document.getElementById("composeChart"), {
+  type: "bar",
+  data: {
+    labels: ["排序侧", "决策侧"],
+    datasets: [
+      { label: "单项得分", data: [0.3788, 0.1991], backgroundColor: [C_BLUE, C_PINK], borderRadius: 6, barThickness: 46 },
+      { label: "加权贡献", data: [0.3788*0.6, 0.1991*0.4], backgroundColor: [C_SOFT, C_ORANGE], borderRadius: 6, barThickness: 46 }
+    ]
+  },
+  options: {
+    plugins: { legend: { position: "bottom", labels: { color: "#c2c2c2" } },
+      tooltip: { callbacks: { label: c => c.dataset.label + ": " + c.parsed.y.toFixed(3) } } },
+    scales: { y: { beginAtZero: true, grid }, x: { grid: { display: false } } }
+  }
+});
+
+// 3. 消融
+new Chart(document.getElementById("ablationChart"), {
+  type: "line",
+  data: {
+    labels: ["官方类目先验", "单字段地板", "基础 LightGBM", "+ 分池阈值", "+ 时间序列 TE", "3-seed 集成"],
+    datasets: [{
+      label: "客观分",
+      data: [0.022, 0.062, 0.216, 0.300, 0.3069, 0.274],
+      borderColor: C_BLUE, backgroundColor: "rgba(82,131,246,.14)",
+      fill: true, tension: .3, pointRadius: 5, pointBackgroundColor: [C_GREY, C_GREY, C_GREY, C_GREY, C_BLUE, C_GREY], pointBorderColor: "#000"
+    }]
+  },
+  options: {
+    plugins: { legend: { display: false },
+      tooltip: { callbacks: { label: c => "客观分 +" + c.parsed.y.toFixed(3) } } },
+    scales: { y: { beginAtZero: true, grid, title: { display: true, text: "客观分" } }, x: { grid: { display: false } } }
+  }
+});
+
+// 4. 特征组
+new Chart(document.getElementById("groupChart"), {
+  type: "doughnut",
+  data: {
+    labels: ["attr_vals 文本", "结构化-类别", "结构化-数值", "target 编码"],
+    datasets: [{ data: [34.6, 34.0, 22.8, 8.6], backgroundColor: [C_BLUE, C_PINK, C_ORANGE, C_GREY], borderWidth: 2, borderColor: "#131212" }]
+  },
+  options: {
+    plugins: { legend: { position: "bottom", labels: { color: "#c2c2c2" } },
+      tooltip: { callbacks: { label: c => c.label + ": " + c.parsed + "%" } } },
+    cutout: "58%"
+  }
+});
+
+// 5. Top 单特征
+new Chart(document.getElementById("topChart"), {
+  type: "bar",
+  data: {
+    labels: ["supplier_region", "cate_code", "price_log", "demand_index", "fulfillment_mode", "supply_log"],
+    datasets: [{ data: [13.88, 9.28, 7.07, 4.33, 4.07, 3.80], backgroundColor: C_BLUE, borderRadius: 5 }]
+  },
+  options: {
+    indexAxis: "y",
+    plugins: { legend: { display: false },
+      tooltip: { callbacks: { label: c => "gain " + c.parsed.x.toFixed(2) + "%" } } },
+    scales: { x: { beginAtZero: true, grid, title: { display: true, text: "gain %" } }, y: { grid: { display: false } } }
+  }
+});
+
+// 6. 档位分布
+new Chart(document.getElementById("tierChart"), {
+  type: "bar",
+  data: {
+    labels: ["全托管", "半托管", "自运营"],
+    datasets: [
+      { label: "S", data: [7.8, 0.3, 2.5], backgroundColor: C_DEEP },
+      { label: "A", data: [22.4, 5.5, 5.4], backgroundColor: C_BLUE },
+      { label: "B", data: [39.5, 10.7, 9.8], backgroundColor: C_SOFT },
+      { label: "C", data: [29.9, 25.2, 32.6], backgroundColor: C_ORANGE },
+      { label: "D", data: [0.4, 58.4, 49.7], backgroundColor: C_PINK }
+    ]
+  },
+  options: {
+    plugins: { legend: { position: "bottom", labels: { color: "#c2c2c2" } },
+      tooltip: { callbacks: { label: c => c.dataset.label + ": " + c.parsed.y + "%" } } },
+    scales: { y: { stacked: true, beginAtZero: true, grid, title: { display: true, text: "占比 %" } }, x: { stacked: true, grid: { display: false } } }
+  }
+});
+</script>
+</body>
+</html>
